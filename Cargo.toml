@@ -1,0 +1,83 @@
+[package]
+name = "msfs2xp"
+version = "0.7.213"
+edition = "2021"
+rust-version = "1.88"
+description = "Convert Microsoft Flight Simulator 2020/2024 scenery (airports, landmarks, city packs) to X-Plane 12 scenery"
+license = "MIT"
+
+# These two lints ask for std functions newer than the code uses and are kept off.
+[lints.clippy]
+chunks_exact_to_as_chunks = "allow"
+manual_is_multiple_of = "allow"
+
+[dependencies]
+anyhow = "1"
+basisu = "0.1.1"
+clap = { version = "4", features = ["derive"] }
+earcutr = "0.4.3"
+geo = "0.30"
+image = { version = "0.25", default-features = false, features = ["png"] }
+md-5 = "0.10"
+rayon = "1"
+roxmltree = "0.20"
+ruzstd = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+texture2ddecoder = "0.1.2"
+tempfile = "3"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+walkdir = "2"
+
+[target.'cfg(windows)'.dependencies]
+native-windows-gui = { version = "1.0.13", default-features = false, features = [
+    "file-dialog",
+    "progress-bar",
+    "notice",
+    "list-view",
+    "image-decoder",
+    "image-list",
+    "tabs",
+    "listbox",
+    "combobox",
+    "textbox",
+    "frame",
+    "high-dpi",
+    "tooltip",
+] }
+# The few window messages nwg has no wrapper for (page colours, combo height,
+# how long hints stay up and how wide they wrap), and dark mode (control
+# themes, the dark title bar, and uxtheme's dark mode switches by ordinal).
+winapi = { version = "0.3", features = ["winuser", "wingdi", "commctrl", "uxtheme", "dwmapi", "libloaderapi", "winnt", "wincon"] }
+
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Cross-platform native GUI used by the Apple Silicon build. The original
+# Windows UI remains unchanged and is still built with native-windows-gui.
+eframe = { version = "0.31.1", default-features = false, features = ["default_fonts", "glow"] }
+rfd = { version = "0.15.3", default-features = false }
+
+
+# Debug builds keep line tables (file:line in test backtraces) but not the
+# full debug info, which made each example binary about 175 MB; dependencies
+# carry none.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+[[bin]]
+name = "msfs2xp"
+path = "src/main.rs"
+
+[lib]
+name = "msfs2xp"
+path = "src/lib.rs"
